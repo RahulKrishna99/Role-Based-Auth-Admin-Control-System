@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Auth System{% endblock %}</title>
+    <style>
+        /* Default: Clean Daylight */
+        :root, [data-theme="daylight"] {
+            --bg: #f0f2f5;
+            --sidebar: #ffffff;
+            --panel: #ffffff;
+            --card: #f8f9fa;
+            --border: #d1d5db;
+            --accent: #0066ff;
+            --accent-hover: #0052cc;
+            --success: #16a34a;
+            --danger: #dc2626;
+            --text: #111827;
+            --text-muted: #4b5563;
+            --input-bg: #ffffff;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        [data-theme="midnight"] {
+            --bg: #090d16;
+            --sidebar: #0f1623;
+            --panel: #131c2e;
+            --card: #19243a;
+            --border: #263552;
+            --accent: #6366f1;
+            --accent-hover: #4f46e5;
+            --success: #10b981;
+            --danger: #ef4444;
+            --text: #f1f5f9;
+            --text-muted: #94a3b8;
+            --input-bg: #0f1623;
+            --shadow: 0 8px 28px rgba(0, 0, 0, 0.4);
+        }
+
+        [data-theme="oled"] {
+            --bg: #000000;
+            --sidebar: #070709;
+            --panel: #0c0d10;
+            --card: #121318;
+            --border: #22242c;
+            --accent: #8b5cf6;
+            --accent-hover: #7c3aed;
+            --success: #10b981;
+            --danger: #ef4444;
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+            --input-bg: #070709;
+            --shadow: 0 8px 28px rgba(0, 0, 0, 0.6);
+        }
+
+        [data-theme="emerald"] {
+            --bg: #04100e;
+            --sidebar: #071916;
+            --panel: #0b221e;
+            --card: #102e29;
+            --border: #1a473f;
+            --accent: #10b981;
+            --accent-hover: #06b6d4;
+            --success: #06b6d4;
+            --danger: #ef4444;
+            --text: #ecfdf5;
+            --text-muted: #6ee7b7;
+            --input-bg: #071916;
+            --shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+        }
+
+        * { box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 16px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s ease, color 0.2s ease;
+        }
+
+        /* Align to TOP when logged in (Admin & Dashboard views) */
+        body.logged-in {
+            justify-content: flex-start;
+            padding-top: 14px;
+        }
+
+        /* Top-Right Logged-in Corner Bar */
+        .top-corner-bar {
+            position: fixed;
+            top: 12px;
+            right: 16px;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            padding: 7px 14px;
+            border-radius: 30px;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            z-index: 1000;
+        }
+        .top-corner-bar a {
+            text-decoration: none;
+            font-weight: 600;
+            padding: 4px 11px;
+            border-radius: 15px;
+        }
+        .corner-admin-btn { background: var(--accent); color: #ffffff; }
+        .corner-admin-btn:hover { background: var(--accent-hover); }
+        .corner-logout-btn { background: rgba(220, 38, 38, 0.12); color: var(--danger); }
+
+        /* Bottom-Left Floating Appearance Card */
+        .appearance-dock {
+            position: fixed;
+            bottom: 14px;
+            left: 14px;
+            z-index: 1000;
+        }
+        .appearance-toggle {
+            background: var(--panel);
+            color: var(--text);
+            border: 1px solid var(--border);
+            padding: 7px 13px;
+            border-radius: 24px;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            width: auto;
+            margin: 0;
+        }
+        .appearance-card {
+            display: none;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px;
+            width: 230px;
+            margin-bottom: 8px;
+            box-shadow: var(--shadow);
+        }
+        .appearance-card.open { display: block; }
+        .appearance-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 8px;
+        }
+        .appearance-card label {
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-top: 8px;
+            margin-bottom: 4px;
+        }
+        .appearance-card select {
+            padding: 6px 8px;
+            font-size: 12.5px;
+            margin-top: 0;
+        }
+
+        /* Centered Normal-Size Auth Card */
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            padding: 2.2rem 2rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            width: 100%;
+            max-width: 420px;
+            margin-top: 36px;
+        }
+
+        /* Top-Aligned Full-View Workspace Layouts */
+        .workspace {
+            width: 100%;
+            max-width: 100%;
+            margin-top: 42px;
+        }
+        body[data-layout="split"] .workspace.has-split {
+            display: grid;
+            grid-template-columns: 240px minmax(0, 1fr);
+            gap: 14px;
+            align-items: start;
+        }
+        body[data-layout="centered"] .workspace.has-split {
+            max-width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.25rem;
+            box-shadow: var(--shadow);
+            width: 100%;
+            min-width: 0;
+        }
+
+        h2 {
+            margin-top: 0;
+            margin-bottom: 16px;
+            color: var(--text);
+            text-align: center;
+            font-size: 21px;
+            font-weight: 700;
+        }
+        label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text);
+            display: block;
+            margin-top: 14px;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px 12px;
+            margin-top: 6px;
+            background: var(--input-bg);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        /* Side-by-Side Radio Option Boxes */
+        .radio-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 6px;
+        }
+        .radio-box {
+            flex: 1;
+            background: var(--card);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 10px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13.5px;
+            font-weight: 500;
+        }
+        .radio-box input[type="radio"] {
+            width: 16px;
+            height: 16px;
+            margin: 0;
+            accent-color: var(--accent);
+        }
+
+        button {
+            width: 100%;
+            padding: 11px;
+            margin-top: 18px;
+            background: var(--accent);
+            color: #ffffff;
+            border: none;
+            border-radius: 6px;
+            font-size: 14.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        button:hover { background: var(--accent-hover); }
+
+        .btn-sm { padding: 4px 7px; font-size: 11px; border-radius: 4px; text-decoration: none; display: inline-block; font-weight: 600; margin: 1px; }
+        .btn-approve { background: var(--success); color: #ffffff; }
+        .btn-role { background: var(--accent); color: #ffffff; }
+        .btn-edit { background: #f59e0b; color: #ffffff; }
+
+        .link {
+            text-align: center;
+            margin-top: 18px;
+            font-size: 13.5px;
+            color: var(--text-muted);
+        }
+        .link a {
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .link a:hover { text-decoration: underline; }
+
+        .alert {
+            padding: 10px 14px;
+            border-radius: 6px;
+            margin-top: 40px;
+            margin-bottom: -26px;
+            font-size: 13.5px;
+            text-align: center;
+            width: 100%;
+            max-width: 520px;
+        }
+        .error { background: rgba(220, 38, 38, 0.12); color: var(--danger); border: 1px solid rgba(220, 38, 38, 0.3); }
+        .success { background: rgba(22, 163, 74, 0.12); color: var(--success); border: 1px solid rgba(22, 163, 74, 0.3); }
+
+        /* Full-View Tables */
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 8px;
+            font-size: 12px;
+            table-layout: auto;
+        }
+        th, td {
+            border: 1px solid var(--border);
+            padding: 7px 6px;
+            text-align: left;
+            word-break: break-word;
+            line-height: 1.3;
+        }
+        th {
+            background: var(--accent);
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 11.5px;
+        }
+        tr:nth-child(even) { background: rgba(128, 128, 128, 0.05); }
+        code {
+            background: var(--card);
+            padding: 2px 5px;
+            border-radius: 4px;
+            border: 1px solid var(--border);
+            color: var(--accent);
+            font-size: 11.5px;
+        }
+
+        .badge { padding: 2px 7px; border-radius: 12px; font-size: 10.5px; font-weight: 700; text-transform: uppercase; display: inline-block; }
+        .badge-admin { background: rgba(99, 102, 241, 0.15); color: var(--accent); }
+        .badge-normal { background: rgba(6, 182, 212, 0.15); color: #0891b2; }
+        .badge-approved { background: rgba(22, 163, 74, 0.15); color: var(--success); }
+        .badge-pending { background: rgba(245, 158, 11, 0.15); color: #d97706; }
+
+        @media (max-width: 960px) {
+            body[data-layout="split"] .workspace.has-split { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body data-theme="daylight" data-layout="split" class="{% if session.get('user_id') %}logged-in{% endif %}">
+
+    {% if session.get('user_id') %}
+    <div class="top-corner-bar">
+        <span>Logged in: <strong>{{ session.get('username') }}</strong> ({{ session.get('role')|upper }})</span>
+        {% if session.get('role') == 'admin' %}
+            <a href="{{ url_for('admin_dashboard') }}" class="corner-admin-btn">Admin Panel</a>
+        {% endif %}
+        <a href="{{ url_for('logout') }}" class="corner-logout-btn">Logout</a>
+    </div>
+    {% endif %}
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+
+    <!-- Bottom-Left Appearance Card -->
+    <div class="appearance-dock">
+        <div class="appearance-card" id="appearanceCard">
+            <div class="appearance-title">🎨 Appearance</div>
+
+            <label for="themeSelect">Color Theme</label>
+            <select id="themeSelect" onchange="applyTheme(this.value)">
+                <option value="daylight">Clean Daylight</option>
+                <option value="midnight">Midnight Studio</option>
+                <option value="oled">OLED Pitch Black</option>
+                <option value="emerald">Cyber Emerald</option>
+            </select>
+
+            <label for="layoutSelect">Workspace Layout</label>
+            <select id="layoutSelect" onchange="applyLayout(this.value)">
+                <option value="split">Split Side-by-Side</option>
+                <option value="centered">Centered Single Column</option>
+            </select>
+        </div>
+        <button type="button" class="appearance-toggle" onclick="document.getElementById('appearanceCard').classList.toggle('open')">
+            🎨 Appearance
+        </button>
+    </div>
+
+    <script>
+        function applyTheme(theme) {
+            document.body.setAttribute('data-theme', theme);
+            localStorage.setItem('studio_color_theme', theme);
+            const sel = document.getElementById('themeSelect');
+            if (sel) sel.value = theme;
+        }
+
+        function applyLayout(layout) {
+            document.body.setAttribute('data-layout', layout);
+            localStorage.setItem('studio_workspace_layout', layout);
+            const sel = document.getElementById('layoutSelect');
+            if (sel) sel.value = layout;
+        }
+
+        (function initAppearance() {
+            const savedTheme = localStorage.getItem('studio_color_theme') || 'daylight';
+            const savedLayout = localStorage.getItem('studio_workspace_layout') || 'split';
+            applyTheme(savedTheme);
+            applyLayout(savedLayout);
+        })();
+    </script>
+</body>
+</html>

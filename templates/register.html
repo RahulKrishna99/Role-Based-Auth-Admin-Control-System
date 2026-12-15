@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+{% block content %}
+<div class="card">
+    <h2>Create Account</h2>
+    <form method="POST" onsubmit="return validateBeforeSubmit()">
+        <label>Registration Type</label>
+        <select name="role" required>
+            <option value="normal">Normal Registration</option>
+            <option value="admin">Admin Registration</option>
+        </select>
+
+        <label>Full Name</label>
+        <input type="text" name="full_name" placeholder="Enter your full name" required>
+
+        <label>Phone Number</label>
+        <input type="tel" name="phone" placeholder="Enter phone number" required>
+
+        <label>Date of Birth</label>
+        <input type="date" name="dob" required>
+
+        <label>Username</label>
+        <input type="text" name="username" placeholder="Choose a unique username" required>
+
+        <label>Select Security Option</label>
+        <div class="radio-group">
+            <label class="radio-box">
+                <input type="radio" name="auth_type" value="pin" checked onchange="switchAuthMode()">
+                <span>4-Digit PIN Only</span>
+            </label>
+            <label class="radio-box">
+                <input type="radio" name="auth_type" value="password" onchange="switchAuthMode()">
+                <span>Strong Password</span>
+            </label>
+        </div>
+
+        <label id="credLabel">Enter 4-Digit PIN</label>
+        <input type="text" id="credInput" name="password" placeholder="e.g., 4829" maxlength="4" oninput="checkCredentialLive()" required>
+
+        <div id="warningBox" style="margin-top: 10px; padding: 10px; border-radius: 6px; font-size: 12.5px; background: rgba(245, 158, 11, 0.12); color: #b45309; border: 1px solid rgba(245, 158, 11, 0.3);">
+            ⚠️ <strong>Restriction:</strong> Enter an exact 4-digit number (0–9 only).
+        </div>
+
+        <button type="submit">Register</button>
+    </form>
+    <div class="link">
+        Already registered? <a href="{{ url_for('login') }}">Log in</a>
+    </div>
+</div>
+
+<script>
+    function getSelectedMode() {
+        return document.querySelector('input[name="auth_type"]:checked').value;
+    }
+
+    function switchAuthMode() {
+        const mode = getSelectedMode();
+        const input = document.getElementById('credInput');
+        const label = document.getElementById('credLabel');
+        input.value = '';
+
+        if (mode === 'pin') {
+            label.innerText = "Enter 4-Digit PIN";
+            input.placeholder = "e.g., 4829";
+            input.maxLength = 4;
+        } else {
+            label.innerText = "Enter Compulsory Complex Password";
+            input.placeholder = "e.g., Admin@123";
+            input.removeAttribute('maxlength');
+        }
+        checkCredentialLive();
+    }
+
+    function checkCredentialLive() {
+        const mode = getSelectedMode();
+        const input = document.getElementById('credInput');
+        const box = document.getElementById('warningBox');
+        let val = input.value;
+
+        if (mode === 'pin') {
+            if (/[^0-9]/.test(val)) {
+                input.value = val.replace(/[^0-9]/g, '');
+                box.style.background = "rgba(220, 38, 38, 0.12)";
+                box.style.color = "var(--danger)";
+                box.style.borderColor = "rgba(220, 38, 38, 0.3)";
+                box.innerHTML = "⛔ <strong>WARNING (Restricted):</strong> Only numbers (0-9) are allowed for PIN!";
+                return false;
+            }
+            if (input.value.length === 4) {
+                box.style.background = "rgba(22, 163, 74, 0.12)";
+                box.style.color = "var(--success)";
+                box.style.borderColor = "rgba(22, 163, 74, 0.3)";
+                box.innerHTML = "✅ <strong>Valid 4-Digit PIN!</strong>";
+                return true;
+            } else {
+                box.style.background = "rgba(245, 158, 11, 0.12)";
+                box.style.color = "#b45309";
+                box.style.borderColor = "rgba(245, 158, 11, 0.3)";
+                box.innerHTML = `⚠️ <strong>Restricted:</strong> PIN must be exactly 4 digits (${input.value.length}/4 entered).`;
+                return false;
+            }
+        } else {
+            const hasUpper = /[A-Z]/.test(val);
+            const hasLower = /[a-z]/.test(val);
+            const hasNum = /[0-9]/.test(val);
+            const hasSym = /[^A-Za-z0-9]/.test(val);
+            const hasLen = val.length >= 8;
+
+            if (hasUpper && hasLower && hasNum && hasSym && hasLen) {
+                box.style.background = "rgba(22, 163, 74, 0.12)";
+                box.style.color = "var(--success)";
+                box.style.borderColor = "rgba(22, 163, 74, 0.3)";
+                box.innerHTML = "✅ <strong>Strong Password Approved!</strong> All compulsory rules met.";
+                return true;
+            } else {
+                box.style.background = "rgba(220, 38, 38, 0.12)";
+                box.style.color = "var(--danger)";
+                box.style.borderColor = "rgba(220, 38, 38, 0.3)";
+                box.innerHTML = `
+                    ⛔ <strong>RESTRICTED — Compulsory Password Rules:</strong><br>
+                    ${hasLen ? '✅' : '❌'} Minimum 8 characters<br>
+                    ${hasUpper ? '✅' : '❌'} At least 1 Uppercase (A-Z)<br>
+                    ${hasLower ? '✅' : '❌'} At least 1 Lowercase (a-z)<br>
+                    ${hasNum ? '✅' : '❌'} At least 1 Number (0-9)<br>
+                    ${hasSym ? '✅' : '❌'} At least 1 Symbol (!@#$%^&*)
+                `;
+                return false;
+            }
+        }
+    }
+
+    function validateBeforeSubmit() {
+        if (!checkCredentialLive()) {
+            alert("Action Restricted: Please satisfy all PIN or Password requirements shown in the warning box before registering.");
+            return false;
+        }
+        return true;
+    }
+</script>
+{% endblock %}

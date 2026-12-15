@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}User Dashboard{% endblock %}
+{% block content %}
+<div class="card">
+    <h2>Welcome, {{ user[0] }}!</h2>
+    <table>
+        <tr><th>Full Name</th><td>{{ user[0] }}</td></tr>
+        <tr><th>Phone</th><td>{{ user[1] }}</td></tr>
+        <tr><th>Date of Birth</th><td>{{ user[2] }}</td></tr>
+        <tr><th>Username</th><td>{{ user[3] }}</td></tr>
+        <tr><th>Role</th><td>{{ user[4]|upper }}</td></tr>
+        <tr><th>Registered Time</th><td>{{ user[5] }}</td></tr>
+        <tr><th>Last Login Time</th><td>{{ user[6] }}</td></tr>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}Edit User{% endblock %}
+{% block content %}
+<div class="card">
+    <h2>Edit User #{{ user[0] }}</h2>
+    <form method="POST" onsubmit="return validateEditSubmit()">
+        <label>Full Name</label>
+        <input type="text" name="full_name" value="{{ user[1] }}" required>
+
+        <label>Phone Number</label>
+        <input type="tel" name="phone" value="{{ user[2] }}" required>
+
+        <label>Date of Birth</label>
+        <input type="date" name="dob" value="{{ user[3] }}" required>
+
+        <label>Username</label>
+        <input type="text" name="username" value="{{ user[4] }}" required>
+
+        <label>Credential Type</label>
+        {% set is_pin = (user[5]|length == 4 and user[5].isdigit()) %}
+        <div class="radio-group">
+            <label class="radio-box">
+                <input type="radio" name="auth_type" value="pin" {% if is_pin %}checked{% endif %} onchange="switchEditMode()">
+                <span>4-Digit PIN Only</span>
+            </label>
+            <label class="radio-box">
+                <input type="radio" name="auth_type" value="password" {% if not is_pin %}checked{% endif %} onchange="switchEditMode()">
+                <span>Strong Password</span>
+            </label>
+        </div>
+
+        <label>Password or 4-Digit PIN</label>
+        <input type="text" id="editCredInput" name="password" value="{{ user[5] }}" {% if is_pin %}maxlength="4"{% endif %} oninput="checkEditLive()" required>
+
+        <div id="editWarningBox" style="margin-top: 10px; padding: 10px; border-radius: 6px; font-size: 12.5px; background: rgba(22, 163, 74, 0.12); color: var(--success); border: 1px solid rgba(22, 163, 74, 0.3);">
+            ✅ Valid credential format.
+        </div>
+
+        <label>Role</label>
+        <select name="role">
+            <option value="normal" {% if user[6] == 'normal' %}selected{% endif %}>Normal</option>
+            <option value="admin" {% if user[6] == 'admin' %}selected{% endif %}>Admin</option>
+        </select>
+
+        <label>Approval Status</label>
+        <select name="status">
+            <option value="approved" {% if user[7] == 'approved' %}selected{% endif %}>Approved</option>
+            <option value="pending" {% if user[7] == 'pending' %}selected{% endif %}>Pending</option>
+        </select>
+
+        <button type="submit">Save Changes</button>
+    </form>
+    <div class="link">
+        <a href="{{ url_for('admin_dashboard') }}">← Back to Admin Panel</a>
+    </div>
+</div>
+
+<script>
+    function getEditMode() {
+        return document.querySelector('input[name="auth_type"]:checked').value;
+    }
+
+    function switchEditMode() {
+        const mode = getEditMode();
+        const input = document.getElementById('editCredInput');
+        if (mode === 'pin') {
+            input.maxLength = 4;
+            input.value = input.value.replace(/[^0-9]/g, '').slice(0, 4);
+        } else {
+            input.removeAttribute('maxlength');
+        }
+        checkEditLive();
+    }
+
+    function checkEditLive() {
+        const mode = getEditMode();
+        const input = document.getElementById('editCredInput');
+        const box = document.getElementById('editWarningBox');
+        let val = input.value;
+
+        if (mode === 'pin') {
+            if (/[^0-9]/.test(val)) {
+                input.value = val.replace(/[^0-9]/g, '');
+            }
+            if (input.value.length === 4) {
+                box.style.background = "rgba(22, 163, 74, 0.12)";
+                box.style.color = "var(--success)";
+                box.style.borderColor = "rgba(22, 163, 74, 0.3)";
+                box.innerHTML = "✅ <strong>Valid 4-Digit PIN!</strong>";
+                return true;
+            } else {
+                box.style.background = "rgba(220, 38, 38, 0.12)";
+                box.style.color = "var(--danger)";
+                box.style.borderColor = "rgba(220, 38, 38, 0.3)";
+                box.innerHTML = `⛔ <strong>RESTRICTED:</strong> PIN must be exactly 4 digits (${input.value.length}/4).`;
+                return false;
+            }
+        } else {
+            const ok = val.length >= 8 && /[A-Z]/.test(val) && /[a-z]/.test(val) && /[0-9]/.test(val) && /[^A-Za-z0-9]/.test(val);
+            if (ok) {
+                box.style.background = "rgba(22, 163, 74, 0.12)";
+                box.style.color = "var(--success)";
+                box.style.borderColor = "rgba(22, 163, 74, 0.3)";
+                box.innerHTML = "✅ <strong>Valid Complex Password!</strong>";
+                return true;
+            } else {
+                box.style.background = "rgba(220, 38, 38, 0.12)";
+                box.style.color = "var(--danger)";
+                box.style.borderColor = "rgba(220, 38, 38, 0.3)";
+                box.innerHTML = "⛔ <strong>RESTRICTED:</strong> Password requires 8+ chars, Uppercase, Lowercase, Number, and Symbol.";
+                return false;
+            }
+        }
+    }
+
+    function validateEditSubmit() {
+        if (!checkEditLive()) {
+            alert("Restricted: Please meet the 4-digit PIN or Complex Password requirements.");
+            return false;
+        }
+        return true;
+    }
+</script>
+{% endblock %}

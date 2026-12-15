@@ -1,0 +1,30 @@
+[
+    {
+        "id": 1,
+        "full_name": "Rahul",
+        "phone": "8825970149",
+        "dob": "1999-05-26",
+        "username": "malar",
+        "password": "9999",
+        "role": "admin",
+        "status": "approved",
+        "registered_at": "2026-12-05 11:27:06 AM",
+        "last_login": "2026-12-05 02:12:43 PM",
+        "pending_password": "",
+        "reset_status": "none"
+    },
+    {
+        "id": 2,
+        "full_name": "rahul",
+        "phone": "N/A",
+        "dob": "2026-12-05",
+        "username": "rahul",
+        "password": "9999",
+        "role": "normal",
+        "status": "approved",
+        "registered_at": "2026-12-05 11:33:35 AM",
+        "last_login": "2026-12-05 11:34:21 AM",
+        "pending_password": "",
+        "reset_status": "none"
+    }
+]
